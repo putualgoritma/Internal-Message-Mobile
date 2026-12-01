@@ -67,16 +67,9 @@ export function useRealtime(): void {
             .prependIncomingNotification(notification);
         },
         onUnreadUpdated: payload => {
-          if (payload.conversationId && payload.conversationUnread !== null) {
-            useUnreadStore
-              .getState()
-              .setConversationUnread(
-                payload.conversationId,
-                payload.conversationUnread,
-              );
-
-            // Fallback path: some backends only emit unread events and not message events.
-            // Pull the latest messages so Chat Room updates without manual refresh.
+          if (payload.conversationId) {
+            // Pull the latest messages so Chat Room and rule-based unread counts
+            // stay strictly aligned with real pending actions and unread messages.
             useChatStore
               .getState()
               .fetchMessages(payload.conversationId)
@@ -85,7 +78,7 @@ export function useRealtime(): void {
               });
           }
 
-          // Keep chat list in sync even if message event names differ server-side.
+          // Keep chat list and total unread badge in sync even if message event names differ server-side.
           useChatStore
             .getState()
             .fetchConversations()

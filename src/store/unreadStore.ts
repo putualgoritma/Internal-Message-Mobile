@@ -3,7 +3,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {createJSONStorage, persist} from 'zustand/middleware';
 
 function sumUnreadMap(map: Record<number, number>): number {
-  return Object.values(map).reduce((total, value) => total + Math.max(0, value), 0);
+  return Object.values(map).reduce(
+    (total, value) => total + Math.max(0, Number(value) || 0),
+    0,
+  );
+}
+
+function sanitizeUnreadMap(
+  map: Record<number, number>,
+): Record<number, number> {
+  const sanitized: Record<number, number> = {};
+  for (const [key, value] of Object.entries(map)) {
+    const id = Number(key);
+    if (!Number.isFinite(id) || id <= 0) {
+      continue;
+    }
+    sanitized[id] = Math.max(0, Math.round(Number(value) || 0));
+  }
+  return sanitized;
 }
 
 interface UnreadState {
@@ -14,6 +31,7 @@ interface UnreadState {
   setUnreadNotificationCount: (value: number) => void;
   setConversationUnread: (conversationId: number, value: number) => void;
   setConversationUnreadMap: (map: Record<number, number>) => void;
+  resetUnread: () => void;
 }
 
 export const useUnreadStore = create<UnreadState>()(
@@ -29,7 +47,7 @@ export const useUnreadStore = create<UnreadState>()(
         set(state => {
           const unreadByConversation = {
             ...state.unreadByConversation,
-            [conversationId]: Math.max(0, value),
+            [conversationId]: Math.max(0, Math.round(Number(value) || 0)),
           };
 
           return {
@@ -37,10 +55,18 @@ export const useUnreadStore = create<UnreadState>()(
             totalChatUnread: sumUnreadMap(unreadByConversation),
           };
         }),
-      setConversationUnreadMap: map =>
+      setConversationUnreadMap: map => {
+        const sanitized = sanitizeUnreadMap(map);
         set({
-          unreadByConversation: map,
-          totalChatUnread: sumUnreadMap(map),
+          unreadByConversation: sanitized,
+          totalChatUnread: sumUnreadMap(sanitized),
+        });
+      },
+      resetUnread: () =>
+        set({
+          totalChatUnread: 0,
+          unreadNotificationCount: 0,
+          unreadByConversation: {},
         }),
     }),
     {

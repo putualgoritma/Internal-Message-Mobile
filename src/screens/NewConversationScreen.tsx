@@ -65,7 +65,7 @@ export function NewConversationScreen(): React.JSX.Element {
       <TextInput
         autoCapitalize="none"
         onChangeText={setQuery}
-        placeholder="Search name or email"
+        placeholder="Search name or phone"
         placeholderTextColor={colors.textSecondary}
         style={styles.search}
         value={query}
@@ -98,8 +98,8 @@ export function NewConversationScreen(): React.JSX.Element {
             <Text numberOfLines={1} style={styles.name}>
               {item.name}
             </Text>
-            <Text numberOfLines={1} style={styles.email}>
-              {item.email}
+            <Text numberOfLines={1} style={styles.phone}>
+              {item.phone}
             </Text>
           </Pressable>
         )}
@@ -152,7 +152,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginBottom: 2,
   },
-  email: {
+  phone: {
     color: colors.textSecondary,
     fontSize: 13,
   },

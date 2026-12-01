@@ -2,17 +2,25 @@ import {
   LogLevel,
   OneSignal,
   type NotificationClickEvent,
+  type NotificationWillDisplayEvent,
 } from 'react-native-onesignal';
 
 import {APP_CONFIG} from '../config/appConfig';
 
 type PushTapCallback = (payload: Record<string, unknown>) => void;
+type PushReceiveCallback = (payload: Record<string, unknown>) => void;
 
 let initialized = false;
 let registeredTapListener: ((event: NotificationClickEvent) => void) | null = null;
+let registeredForegroundListener:
+  | ((event: NotificationWillDisplayEvent) => void)
+  | null = null;
 const PUSH_SUBSCRIPTION_ID_TIMEOUT_MS = 1500;
 
-export function initializePush(onTap: PushTapCallback): void {
+export function initializePush(
+  onTap: PushTapCallback,
+  onForegroundReceive?: PushReceiveCallback,
+): void {
   if (initialized || !APP_CONFIG.oneSignalAppId) {
     return;
   }
@@ -29,7 +37,18 @@ export function initializePush(onTap: PushTapCallback): void {
     onTap(payload);
   };
 
+  registeredForegroundListener = event => {
+    const payload =
+      (event.notification.additionalData as Record<string, unknown>) ?? {};
+    onForegroundReceive?.(payload);
+    event.getNotification().display();
+  };
+
   OneSignal.Notifications.addEventListener('click', registeredTapListener);
+  OneSignal.Notifications.addEventListener(
+    'foregroundWillDisplay',
+    registeredForegroundListener,
+  );
   initialized = true;
 }
 
@@ -47,12 +66,21 @@ export function setPushIdentity(userId: string | null): void {
 }
 
 export function teardownPush(): void {
-  if (!initialized || !registeredTapListener) {
+  if (!initialized) {
     return;
   }
 
-  OneSignal.Notifications.removeEventListener('click', registeredTapListener);
-  registeredTapListener = null;
+  if (registeredTapListener) {
+    OneSignal.Notifications.removeEventListener('click', registeredTapListener);
+    registeredTapListener = null;
+  }
+  if (registeredForegroundListener) {
+    OneSignal.Notifications.removeEventListener(
+      'foregroundWillDisplay',
+      registeredForegroundListener,
+    );
+    registeredForegroundListener = null;
+  }
   initialized = false;
 }
 

@@ -226,14 +226,26 @@ export function ChatRoomScreen({route}: ChatRoomScreenProps): React.JSX.Element 
     scrollToBottom,
   ]);
 
-  // Load messages from store on mount
+  // Load messages from store on mount, then mark conversation read once loaded
   useEffect(() => {
     if (!conversationId) {
       return;
     }
 
-    fetchMessages(conversationId).catch(() => {});
-  }, [conversationId, fetchMessages]);
+    let cancelled = false;
+    fetchMessages(conversationId)
+      .then(() => {
+        if (!cancelled) {
+          initialMarkReadDoneRef.current = true;
+          markConversationRead(conversationId).catch(() => {});
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [conversationId, fetchMessages, markConversationRead]);
 
   // Auto-mark-read when screen regains focus after initial positioning.
   useFocusEffect(

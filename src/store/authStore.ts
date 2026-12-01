@@ -14,7 +14,9 @@ import {
 } from '../services/sessionStorage';
 import type {User} from '../types/models';
 import {toErrorMessage} from '../utils/api';
+import {clearBadgeAndNotifications} from '../services/badgeService';
 import {getPushSubscriptionId, setPushIdentity} from '../services/pushService';
+import {useUnreadStore} from './unreadStore';
 
 interface AuthState {
   user: User | null;
@@ -45,6 +47,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (!token || !user) {
         await clearSessionToken();
         await clearSessionUser();
+        useUnreadStore.getState().resetUnread();
+        clearBadgeAndNotifications();
         set({
           isAuthenticated: false,
           isBootstrapping: false,
@@ -66,6 +70,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await clearSessionUser();
       setAuthToken(null);
       setPushIdentity(null);
+      useUnreadStore.getState().resetUnread();
+      clearBadgeAndNotifications();
       set({
         user: null,
         token: null,
@@ -104,6 +110,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       setAuthToken(token);
       setPushIdentity(String(user.id));
 
+      // Clear persisted unread counters from any previous session so stale
+      // conversation IDs never inflate the new user's badge counts.
+      useUnreadStore.getState().resetUnread();
+      clearBadgeAndNotifications();
+
       set({
         user,
         token,
@@ -131,6 +142,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await clearSessionUser();
       setAuthToken(null);
       setPushIdentity(null);
+      useUnreadStore.getState().resetUnread();
+      clearBadgeAndNotifications();
       set({
         user: null,
         token: null,

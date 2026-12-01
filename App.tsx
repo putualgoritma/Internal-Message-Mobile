@@ -1,5 +1,12 @@
 import React, {useEffect} from 'react';
-import {ActivityIndicator, LogBox, StatusBar, StyleSheet, View} from 'react-native';
+import {
+  ActivityIndicator,
+  AppState,
+  LogBox,
+  StatusBar,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import {APP_CONFIG} from './src/config/appConfig';
@@ -9,6 +16,7 @@ import {initializePush, setPushIdentity} from './src/services/pushService';
 import {setBadgeCount} from './src/services/badgeService';
 import {useRealtime} from './src/hooks/useRealtime';
 import {useAuthStore} from './src/store/authStore';
+import {useChatStore} from './src/store/chatStore';
 import {useUnreadStore} from './src/store/unreadStore';
 import {colors} from './src/theme/colors';
 
@@ -22,9 +30,43 @@ function AppBootstrap(): React.JSX.Element {
   useRealtime();
 
   useEffect(() => {
-    // Launcher badge should reflect unread chat messages.
+    if (!isAuthenticated) {
+      useChatStore.getState().resetChatState();
+      setBadgeCount(0);
+      return;
+    }
+
+    // Launcher badge should strictly match unread chat messages.
     setBadgeCount(totalChatUnread);
-  }, [totalChatUnread]);
+  }, [isAuthenticated, totalChatUnread]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', nextState => {
+      const authState = useAuthStore.getState();
+      if (!authState.isAuthenticated) {
+        setBadgeCount(0);
+        return;
+      }
+
+      if (nextState === 'background' || nextState === 'inactive') {
+        setBadgeCount(useUnreadStore.getState().totalChatUnread);
+        return;
+      }
+
+      if (nextState === 'active') {
+        useChatStore
+          .getState()
+          .fetchConversations()
+          .catch(() => {
+            // Store already captures error state.
+          });
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     LogBox.ignoreLogs([
@@ -40,18 +82,28 @@ function AppBootstrap(): React.JSX.Element {
   }, [bootstrapSession]);
 
   useEffect(() => {
-    initializePush(payload => {
-      const conversationId = Number(
-        payload?.conversation_id ?? payload?.conversationId ?? 0,
-      );
+    initializePush(
+      payload => {
+        const conversationId = Number(
+          payload?.conversation_id ?? payload?.conversationId ?? 0,
+        );
 
-      if (conversationId > 0) {
-        navigate('ChatRoom', {conversationId});
-        return;
-      }
+        if (conversationId > 0) {
+          navigate('ChatRoom', {conversationId});
+          return;
+        }
 
-      navigate('MainTabs');
-    });
+        navigate('MainTabs');
+      },
+      () => {
+        if (useAuthStore.getState().isAuthenticated) {
+          useChatStore
+            .getState()
+            .fetchConversations()
+            .catch(() => {});
+        }
+      },
+    );
   }, []);
 
   useEffect(() => {
