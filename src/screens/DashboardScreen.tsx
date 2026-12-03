@@ -378,69 +378,6 @@ export function DashboardScreen(): React.JSX.Element {
         value={String(conversationCount)}
       />
 
-      {/* Realtime Connection Status */}
-      <Text style={styles.sectionTitle}>System Status</Text>
-      <View style={styles.realtimeCard}>
-        <View style={styles.realtimeHeader}>
-          <View style={styles.statusIndicatorContainer}>
-            <View
-              style={[
-                styles.statusIndicator,
-                {
-                  backgroundColor:
-                    realtimeStatus === 'connected'
-                      ? colors.success
-                      : realtimeStatus === 'connecting'
-                        ? colors.warning
-                        : colors.danger,
-                },
-              ]}
-            />
-            <Text style={styles.realtimeTitle}>Realtime Connection</Text>
-          </View>
-          <Text
-            style={[
-              styles.realtimeStatus,
-              {
-                color:
-                  realtimeStatus === 'connected'
-                    ? colors.success
-                    : realtimeStatus === 'connecting'
-                      ? colors.warning
-                      : colors.danger,
-              },
-            ]}>
-            {realtimeStatus.toUpperCase()}
-          </Text>
-        </View>
-        <View style={styles.realtimeDetails}>
-          <View style={styles.realtimeMeta}>
-            <MaterialCommunityIcons
-              name="lightning-bolt"
-              size={16}
-              color={colors.textSecondary}
-              style={{marginRight: 8}}
-            />
-            <Text style={styles.realtimeMetaText}>
-              {lastRealtimeEvent ?? 'No events'}
-            </Text>
-          </View>
-          <View style={styles.realtimeMeta}>
-            <MaterialCommunityIcons
-              name="clock-outline"
-              size={16}
-              color={colors.textSecondary}
-              style={{marginRight: 8}}
-            />
-            <Text style={styles.realtimeMetaText}>
-              {lastRealtimeEventAt
-                ? new Date(lastRealtimeEventAt).toLocaleString()
-                : 'Never'}
-            </Text>
-          </View>
-        </View>
-      </View>
-
       {/* Info Section */}
       <View style={styles.notice}>
         <MaterialCommunityIcons
@@ -450,9 +387,9 @@ export function DashboardScreen(): React.JSX.Element {
           style={{marginRight: 8}}
         />
         <View style={{flex: 1}}>
-          <Text style={styles.noticeTitle}>Requests Module</Text>
+          <Text style={styles.noticeTitle}>Information</Text>
           <Text style={styles.noticeBody}>
-            Attendance Requests UI is intentionally out of scope in this build.
+            Some features may depend on your account access and available data.
           </Text>
         </View>
       </View>

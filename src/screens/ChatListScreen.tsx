@@ -114,16 +114,8 @@ export function ChatListScreen(): React.JSX.Element {
     };
   }, [conversationIdsKey, conversations, currentUserId]);
 
-  const wsColor =
-    wsStatus === 'connected' ? '#198754' : wsStatus === 'connecting' ? '#C28135' : '#D64545';
-
   return (
     <View style={styles.container}>
-      {/* Temporary WS debug bar — remove once realtime is confirmed working */}
-      <View style={{backgroundColor: wsColor + '22', borderLeftWidth: 3, borderLeftColor: wsColor, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4}}>
-        <Text style={{color: wsColor, fontSize: 11, fontWeight: '700'}}>{`WS: ${wsStatus.toUpperCase()}`}</Text>
-        <Text style={{color: wsColor, fontSize: 10, fontWeight: '400'}} numberOfLines={2}>{wsLastEvent ?? 'no events yet'}</Text>
-      </View>
       <View style={styles.headerRow}>
         <Text style={styles.heading}>Chats (Ver: 2026-12-02)</Text>
         <Pressable
@@ -162,7 +154,7 @@ export function ChatListScreen(): React.JSX.Element {
             <EmptyState
               actionLabel="Refresh"
               onActionPress={refreshConversations}
-              subtitle="No conversations are assigned to this account yet. Ask backend/admin to assign one, then pull to refresh."
+              subtitle="No conversations are available yet. Pull to refresh and try again later."
               title="No conversations yet"
             />
           }

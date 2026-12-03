@@ -16,6 +16,7 @@ let registeredForegroundListener:
   | ((event: NotificationWillDisplayEvent) => void)
   | null = null;
 const PUSH_SUBSCRIPTION_ID_TIMEOUT_MS = 1500;
+let permissionRequested = false;
 
 export function initializePush(
   onTap: PushTapCallback,
@@ -27,9 +28,6 @@ export function initializePush(
 
   OneSignal.Debug.setLogLevel(__DEV__ ? LogLevel.Debug : LogLevel.Warn);
   OneSignal.initialize(APP_CONFIG.oneSignalAppId);
-  OneSignal.Notifications.requestPermission(true).catch(() => {
-    // Permission request errors are non-fatal.
-  });
 
   registeredTapListener = event => {
     const payload =
@@ -50,6 +48,17 @@ export function initializePush(
     registeredForegroundListener,
   );
   initialized = true;
+}
+
+export function requestPushPermissionIfNeeded(): void {
+  if (!initialized || permissionRequested) {
+    return;
+  }
+
+  permissionRequested = true;
+  OneSignal.Notifications.requestPermission(true).catch(() => {
+    // Permission request errors are non-fatal.
+  });
 }
 
 export function setPushIdentity(userId: string | null): void {
@@ -82,6 +91,15 @@ export function teardownPush(): void {
     registeredForegroundListener = null;
   }
   initialized = false;
+  permissionRequested = false;
+}
+
+export function clearDeliveredPushNotifications(): void {
+  try {
+    OneSignal.Notifications.clearAll();
+  } catch {
+    // Clearing notifications is best-effort.
+  }
 }
 
 export function clearDeliveredPushNotifications(): void {

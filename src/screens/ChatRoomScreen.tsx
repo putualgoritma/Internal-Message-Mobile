@@ -226,12 +226,17 @@ export function ChatRoomScreen({route}: ChatRoomScreenProps): React.JSX.Element 
     scrollToBottom,
   ]);
 
+<<<<<<< Updated upstream
   // Load messages from store on mount, then mark conversation read once loaded
+=======
+  // Load messages from store on mount
+>>>>>>> Stashed changes
   useEffect(() => {
     if (!conversationId) {
       return;
     }
 
+<<<<<<< Updated upstream
     let cancelled = false;
     fetchMessages(conversationId)
       .then(() => {
@@ -246,6 +251,10 @@ export function ChatRoomScreen({route}: ChatRoomScreenProps): React.JSX.Element 
       cancelled = true;
     };
   }, [conversationId, fetchMessages, markConversationRead]);
+=======
+    fetchMessages(conversationId).catch(() => {});
+  }, [conversationId, fetchMessages]);
+>>>>>>> Stashed changes
 
   // Auto-mark-read when screen regains focus after initial positioning.
   useFocusEffect(

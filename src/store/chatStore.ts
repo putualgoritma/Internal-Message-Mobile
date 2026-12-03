@@ -192,6 +192,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
     try {
       const conversations = await chatApi.getConversations();
+<<<<<<< Updated upstream
       if (
         requestId !== latestFetchConversationsRequestId ||
         useAuthStore.getState().user?.id !== currentUserId
@@ -203,6 +204,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
       // Only keep unread entries for conversations that belong to the active user's list,
       // pruning any stale/orphaned conversation IDs persisted in AsyncStorage.
       const nextUnreadMap: Record<number, number> = {};
+=======
+      const currentUnreadMap = useUnreadStore.getState().unreadByConversation;
+      const nextUnreadMap = {...currentUnreadMap};
+>>>>>>> Stashed changes
 
       // Fixed rule: never use backend unread_count as source of truth.
       const mergedConversations = conversations.map(item => {
@@ -222,11 +227,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
       set({conversations: sortedConversations});
 
+<<<<<<< Updated upstream
       // Reconcile all conversation counters from real pending action buttons & unread messages.
+=======
+      // Reconcile all conversation counters from real pending action buttons.
+      const currentUserId = useAuthStore.getState().user?.id;
+>>>>>>> Stashed changes
       void (async () => {
         const result = await Promise.all(
           sortedConversations.map(async item => {
             try {
+<<<<<<< Updated upstream
               const pendingRead = inFlightMarkReadByConversation.get(item.id);
               if (pendingRead) {
                 await pendingRead.catch(() => {});
@@ -234,12 +245,18 @@ export const useChatStore = create<ChatState>((set, get) => ({
               const messages = await chatApi.getMessages(item.id);
               const unread = countUnreadByRule(messages, currentUserId);
               return {conversationId: item.id, unread};
+=======
+              const messages = await chatApi.getMessages(item.id);
+                  const unread = countUnreadByRule(messages, currentUserId);
+                  return {conversationId: item.id, unread};
+>>>>>>> Stashed changes
             } catch {
               return null;
             }
           }),
         );
 
+<<<<<<< Updated upstream
         if (
           requestId !== latestFetchConversationsRequestId ||
           useAuthStore.getState().user?.id !== currentUserId
@@ -249,12 +266,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
         const reconciled = result.filter(
           (item): item is {conversationId: number; unread: number} => item !== null,
+=======
+        const reconciled = result.filter(
+              (item): item is {conversationId: number; unread: number} => item !== null,
+>>>>>>> Stashed changes
         );
 
         if (reconciled.length === 0) {
           return;
         }
 
+<<<<<<< Updated upstream
         const reconciledById = new Map(
           reconciled.map(item => [item.conversationId, item.unread]),
         );
@@ -266,6 +288,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
             reconciledById.get(conversation.id) ??
             latestUnreadMap[conversation.id] ??
             0;
+=======
+        const unreadMap = {...useUnreadStore.getState().unreadByConversation};
+        for (const item of reconciled) {
+              unreadMap[item.conversationId] = item.unread;
+>>>>>>> Stashed changes
         }
 
         useUnreadStore.getState().setConversationUnreadMap(unreadMap);
@@ -361,6 +388,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   markConversationRead: async (conversationId: number) => {
     const currentUserId = useAuthStore.getState().user?.id;
     const messages = get().messagesByConversation[conversationId] ?? [];
+<<<<<<< Updated upstream
     const readAtIso = new Date().toISOString();
 
     let hadUnreadNormalMessages = false;
@@ -386,6 +414,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
     setBadgeCount(totalUnreadAfterUpdate);
 
     if (remainingUnread === 0 && totalUnreadAfterUpdate === 0) {
+=======
+    const unreadByRule = countUnreadByRule(messages, currentUserId);
+
+    useUnreadStore
+      .getState()
+      .setConversationUnread(conversationId, unreadByRule);
+    const totalUnreadAfterUpdate = useUnreadStore.getState().totalChatUnread;
+    setBadgeCount(totalUnreadAfterUpdate);
+
+    if (unreadByRule === 0 && totalUnreadAfterUpdate === 0) {
+>>>>>>> Stashed changes
       clearBadgeAndNotifications();
       clearDeliveredPushNotifications();
     }
@@ -399,14 +438,29 @@ export const useChatStore = create<ChatState>((set, get) => ({
         : state.messagesByConversation,
       conversations: state.conversations.map(item =>
         item.id === conversationId
+<<<<<<< Updated upstream
           ? {...item, unread_count: remainingUnread}
+=======
+          ? {...item, unread_count: unreadByRule}
+>>>>>>> Stashed changes
           : item,
       ),
     }));
 
+<<<<<<< Updated upstream
     // Always persist read state to backend when normal messages were unread or no pending actions remain.
     if (!hadUnreadNormalMessages && remainingUnread > 0) {
       return;
+=======
+    if (unreadByRule > 0) {
+      return;
+    }
+
+    try {
+      await chatApi.markConversationRead(conversationId);
+    } catch (error) {
+      set({error: toErrorMessage(error)});
+>>>>>>> Stashed changes
     }
 
     const request = chatApi
@@ -504,7 +558,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
             {
               id: conversationId,
               last_message: message,
+<<<<<<< Updated upstream
               unread_count: latestConvUnread,
+=======
+              unread_count: shouldIncrement ? 1 : 0,
+>>>>>>> Stashed changes
               updated_at: message.created_at,
             },
             ...updatedConversations,

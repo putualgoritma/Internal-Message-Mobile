@@ -43,7 +43,7 @@ export function LoginScreen(): React.JSX.Element {
       style={styles.page}>
       <View style={styles.card}>
         <Text style={styles.title}>PTAB Internal Message</Text>
-        <Text style={styles.subtitle}>Sign in with your internal account.</Text>
+        <Text style={styles.subtitle}>Sign in to continue.</Text>
 
         <TextInput
           autoCapitalize="none"

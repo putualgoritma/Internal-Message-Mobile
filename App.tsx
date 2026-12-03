@@ -12,7 +12,11 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {APP_CONFIG} from './src/config/appConfig';
 import {AppNavigator} from './src/navigation/AppNavigator';
 import {navigate} from './src/navigation/NavigationService';
-import {initializePush, setPushIdentity} from './src/services/pushService';
+import {
+  initializePush,
+  requestPushPermissionIfNeeded,
+  setPushIdentity,
+} from './src/services/pushService';
 import {setBadgeCount} from './src/services/badgeService';
 import {useRealtime} from './src/hooks/useRealtime';
 import {useAuthStore} from './src/store/authStore';
@@ -30,6 +34,7 @@ function AppBootstrap(): React.JSX.Element {
   useRealtime();
 
   useEffect(() => {
+<<<<<<< Updated upstream
     if (!isAuthenticated) {
       useChatStore.getState().resetChatState();
       setBadgeCount(0);
@@ -37,6 +42,9 @@ function AppBootstrap(): React.JSX.Element {
     }
 
     // Launcher badge should strictly match unread chat messages.
+=======
+    // Launcher badge should reflect unread chat messages.
+>>>>>>> Stashed changes
     setBadgeCount(totalChatUnread);
   }, [isAuthenticated, totalChatUnread]);
 
@@ -112,6 +120,7 @@ function AppBootstrap(): React.JSX.Element {
     }
 
     if (isAuthenticated && userId) {
+      requestPushPermissionIfNeeded();
       setPushIdentity(String(userId));
       return;
     }

@@ -86,6 +86,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       const pushId = await getPushSubscriptionId();
+<<<<<<< Updated upstream
       let effectivePushId = pushId?.trim() || '';
 
       if (!effectivePushId) {
@@ -100,6 +101,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           effectivePushId = generatedFallback;
         }
       }
+=======
+      const effectivePushId = pushId?.trim() || null;
+>>>>>>> Stashed changes
 
       const result = await authApi.login(email.trim(), password, effectivePushId);
       const token = result.token;

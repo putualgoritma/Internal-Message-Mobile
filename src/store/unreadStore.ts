@@ -47,7 +47,11 @@ export const useUnreadStore = create<UnreadState>()(
         set(state => {
           const unreadByConversation = {
             ...state.unreadByConversation,
+<<<<<<< Updated upstream
             [conversationId]: Math.max(0, Math.round(Number(value) || 0)),
+=======
+            [conversationId]: Math.max(0, value),
+>>>>>>> Stashed changes
           };
 
           return {
@@ -55,6 +59,7 @@ export const useUnreadStore = create<UnreadState>()(
             totalChatUnread: sumUnreadMap(unreadByConversation),
           };
         }),
+<<<<<<< Updated upstream
       setConversationUnreadMap: map => {
         const sanitized = sanitizeUnreadMap(map);
         set({
@@ -67,6 +72,12 @@ export const useUnreadStore = create<UnreadState>()(
           totalChatUnread: 0,
           unreadNotificationCount: 0,
           unreadByConversation: {},
+=======
+      setConversationUnreadMap: map =>
+        set({
+          unreadByConversation: map,
+          totalChatUnread: sumUnreadMap(map),
+>>>>>>> Stashed changes
         }),
     }),
     {
